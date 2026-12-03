@@ -7,6 +7,11 @@
 void Controller::init() {
     Wire.begin();
 
+    Wire.beginTransmission(Sensors::US_ADDR);
+    Wire.write(0x02);  // LED mode register
+    Wire.write(0x00);  // Solid-color mode
+    Wire.endTransmission();
+
     magnet.init();
     pinMode(Pins::BUTTON, INPUT);
 
