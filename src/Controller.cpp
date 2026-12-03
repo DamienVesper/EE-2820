@@ -38,40 +38,32 @@ void Controller::update() {
 
     switch (state) {
         case State::TRACKING: {
-            sonar.setRGB(255, 165, 0);
+            // red
+            sonar.setRGB(255, 0, 0);
             followLine();
 
-            if (line.ch1 == 1 && line.ch4 == 1 && lastTurnState == State::TURN_HOME) state = State::DROPPING;
-            // else if (dist > 1e3 && lastTurnState == State::TURN_HOME) state = State::TURN_HOME; // give up lmao
-            else if (dist < 5 && lastTurnState == State::TURN_CENTER) state = State::PICKING;
+            const bool validDist = dist > 0 && dist <= Motion::MAX_VALID_DIST;
+
+            if (line.ch1 == 1 && line.ch4 == 1 && lastTurnState == State::TURN_HOME) {
+                state = State::DROPPING;
+            } else if (validDist && dist <= Motion::PICKUP_START) {
+                state = State::PICKING;
+            }
             break;
         }
         case State::PICKING: {
+            // yellow
             sonar.setRGB(255, 255, 0);
-            // if (dist > 1e3) {
-            //     state = State::TURN_HOME;
-            //     magnet.stop();
-            //     break;
-
-            //     // abort abort abort! do the wiggle wiggle!
-            //     // state = State::SEARCHING;
-            //     // break;
-            // }
-
             magnet.start();
 
-            while (dist > 1) {
-                dist = updateDistance();
-
-                // PICK DAT SHIT UP FR just at a slower speed
+            const bool validDist = dist > 0 && dist <= Motion::MAX_VALID_DIST;
+            if (!validDist || dist > Motion::PICKUP_STOP) {
                 drivetrain.velocity(50, 0, 0, 0);
-                if (dist > 1e3) break;
+            } else {
+                drivetrain.stop();
+                // state = State::TURN_HOME;
             }
 
-            delay(50);
-
-            state = State::TURN_HOME;
-            drivetrain.stop();
             break;
         }
         case State::DROPPING: {
@@ -99,7 +91,8 @@ void Controller::update() {
 
             // U HAUL FULL 180
             drivetrain.velocity(0, 0, -65, 0);
-            delay(500);
+            delay(1e3);
+            drivetrain.stop();
 
             lastTurnState = State::TURN_HOME;
             state = State::TRACKING;
@@ -107,13 +100,14 @@ void Controller::update() {
         }
         case State::TURN_CENTER: {
             // pink
-            sonar.setRGB(255, 25, 247);
+            sonar.setRGB(0, 0, 255);
 
             lastTurnState = State::TURN_CENTER;
+            centerTurnStartMs = millis();
 
             // PENSKE TRUCK RENTAL OTHER 180
             drivetrain.velocity(0, 0, 65, 0);
-            delay(500);
+            delay(1e3);
             drivetrain.stop();
 
             state = State::TRACKING;

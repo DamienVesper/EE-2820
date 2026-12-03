@@ -34,8 +34,8 @@ private:
     // Timers! I love timers (I hate timers in C++ but I love timers everywhere else!).
     uint32_t
         lastSensorUpdate = 0,
-        lastSonarUpdate = 0;
-
+        lastSonarUpdate = 0,
+        centerTurnStartMs = 0;
     uint16_t lastDist = 0;
 
     void start();

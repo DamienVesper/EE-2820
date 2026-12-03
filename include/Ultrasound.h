@@ -29,7 +29,7 @@ public:
     /**
      * @brief Obtain distance, in millimeters, to an object with smoothing.
      */
-    int avgDistance();
+    uint16_t avgDistance();
 
     /**
      * @brief Set the color of both LEDs.
