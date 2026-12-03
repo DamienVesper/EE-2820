@@ -24,14 +24,7 @@ void Controller::stop() {
 }
 
 void Controller::update() {
-    uint32_t now = millis();
-    uint16_t dist = 0;
-
-    // Update ultrasonic distance.
-    if (now - lastSonarUpdate >= Sensors::US_INTERVAL) {
-        lastSonarUpdate = now;
-        dist = sonar.getDistance();
-    }
+    uint16_t dist = updateDistance();
 
     // Update line following sensor.
     line.update();
@@ -41,44 +34,63 @@ void Controller::update() {
             followLine();
 
             if (line.ch1 == 1 && line.ch4 == 1 && lastTurnState == State::TURN_CENTER) state = State::DROPPING;
+            else if (dist < 100) state = State::PICKING;
             break;
         }
         case State::PICKING: {
             if (dist > 1e3) {
+                state = State::TURN_HOME;
+                break;
+
                 // abort abort abort! do the wiggle wiggle!
                 // state = State::SEARCHING;
                 // break;
             }
 
+            magnet.start();
+
             while (dist > 20) {
+                dist = updateDistance();
+
                 // PICK DAT SHIT UP FR just at a slower speed
                 drivetrain.velocity(50, 0, 0, 0);
-                magnet.start();
+                if (dist > 1e3) break;
             }
 
+            state = State::TURN_HOME;
             drivetrain.stop();
             break;
         }
         case State::DROPPING: {
             // move a little forward
             drivetrain.velocity(50, 0, 0, 0);
-            delay(2e3);
+            delay(1e3);
 
             // stop and drop le magnet
             drivetrain.stop();
             magnet.stop();
 
+            // move a little backward.
+            drivetrain.velocity(50, 180, 0, 0);
+            delay(250);
+
             // HIT THE 180 LETS GTFO
             state = State::TURN_CENTER;
             break;
         }
-        case State::TURN_ARENA: {
-            drivetrain.velocity(80, -65, 0, 0);
+        case State::TURN_HOME: {
+            drivetrain.velocity(0, 0, -65, 0);
+            delay(50);
             // U HAUL FULL 180
+            drivetrain.velocity(0, 0, -65, 0);
+            delay(500);
             break;
         }
         case State::TURN_CENTER: {
             // PENSKE TRUCK RENTAL OTHER 180
+            drivetrain.velocity(0, 0, 65, 0);
+            delay(500);
+            drivetrain.stop();
             break;
         }
         case State::ERROR:
@@ -108,10 +120,19 @@ void Controller::followLine() {
             drivetrain.velocity(80, 0, 0, 0);
             break;
         case 0b01:
-            drivetrain.velocity(80, -65, 0, 0);
+            drivetrain.velocity(80, 0, -65, 0);
             break;
         case 0b10:
-            drivetrain.velocity(80, 65, 0, 0);
+            drivetrain.velocity(80, 0, 65, 0);
             break;
     }
+}
+
+uint16_t Controller::updateDistance() {
+    const uint32_t now = millis();
+    if (now - lastSonarUpdate >= Sensors::US_INTERVAL) {
+        lastSonarUpdate = now;
+        lastDist = sonar.getDistance();
+    }
+    return lastDist;
 }

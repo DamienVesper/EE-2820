@@ -9,5 +9,5 @@ public:
     void init();
     void stop();
 
-    void velocity(uint8_t speed, int8_t angle, uint16_t driftAngle, bool drift);
+    void velocity(uint8_t speed, uint16_t angle, int8_t turn, bool drift);
 };

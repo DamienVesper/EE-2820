@@ -9,7 +9,6 @@ public:
 
     /**
      * @brief Update local sensor data.
-     * 
      * @return `true` if successful, `false` otherwise.
      */
     bool update();

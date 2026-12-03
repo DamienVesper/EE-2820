@@ -73,7 +73,7 @@ namespace Pins {
 
     constexpr uint8_t ONBOARD_LED = 2;
     constexpr uint8_t BUTTON = 3;
-    constexpr uint8_t ELECTROMAGNET = 5;
+    constexpr uint8_t ELECTROMAGNET = 4;
 }
 
 namespace Sensors {

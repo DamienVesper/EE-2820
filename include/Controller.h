@@ -20,7 +20,7 @@ private:
         TURN_CENTER,
         PICKING,
         DROPPING,
-        TURN_ARENA
+        TURN_HOME
     };
 
     State state = State::INIT;
@@ -36,10 +36,10 @@ private:
         lastSensorUpdate = 0,
         lastSonarUpdate = 0;
 
-    bool buttonLastState = HIGH;
-    bool buttonCurrentState = HIGH;
+    uint16_t lastDist = 0;
 
     void start();
     void stop();
     void followLine();
+    uint16_t updateDistance();
 };
