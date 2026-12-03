@@ -35,16 +35,19 @@ int Ultrasound::avgDistance() {
 
     return (int)(sum / Sensors::US_CACHE_SIZE);
 }
-
-bool Ultrasound::setRGB(int reg, uint8_t r, uint8_t g, uint8_t b) {
+bool Ultrasound::setRGB(uint8_t r, uint8_t g, uint8_t b) {
     Wire.beginTransmission(Sensors::US_ADDR);
-    Wire.write(reg);
+    Wire.write(0x03);  // First LED's red register
 
-    Wire.write(r);
+    Wire.write(r);     // First LED
     Wire.write(g);
     Wire.write(b);
 
-    return Wire.endTransmission();
+    Wire.write(r);     // Second LED
+    Wire.write(g);
+    Wire.write(b);
+
+    return Wire.endTransmission() == 0;
 }
 
 bool Ultrasound::setRGB(uint8_t r, uint8_t g, uint8_t b) {
