@@ -14,23 +14,17 @@ public:
 private:
     // TODO: Rename these to not give me an aneurysm when reading them.
     enum class State : uint8_t {
-        WAIT_START,
-        ACQUIRE_TAPE,
-        FOLLOW_TAPE_OUT,
-        CENTER_APPROACH,
-        PICKUP_HOLD,
-        TURN_TO_RETURN,
-        RETURN_TO_TAPE,
-        FOLLOW_TAPE_HOME,
-        HOME_APPROACH,
-        DROP,
-        COMPLETE,
-        OBSTACLE_PAUSE,
-        FAULT
+        INIT,
+        ERROR,
+        TRACKING,
+        TURN_CENTER,
+        PICKING,
+        DROPPING,
+        TURN_ARENA
     };
 
-    State state = State::WAIT_START;
-    State memoryState = State::WAIT_START;
+    State state = State::INIT;
+    State lastTurnState = State::TURN_CENTER;
 
     Drivetrain drivetrain;
     LineSensor line;

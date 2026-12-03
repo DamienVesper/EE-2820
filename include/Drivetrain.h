@@ -9,9 +9,5 @@ public:
     void init();
     void stop();
 
-    void fwd(uint8_t speed);
-    void bwd(uint8_t speed);
-    void setDir(int16_t left, int16_t right);
-    void pivotCW(uint8_t speed);
-    void pivotCCW(uint8_t speed);
+    void velocity(uint8_t speed, int8_t angle, uint16_t driftAngle, bool drift);
 };

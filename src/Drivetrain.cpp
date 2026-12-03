@@ -1,19 +1,18 @@
-#include "Arduino.h"
+#include <Arduino.h>
 #include "Config.h"
 #include "Drivetrain.h"
 
 void Drivetrain::motor(uint8_t i, int16_t cmd) {
-    cmd = constrain(cmd, -100, 100);
-
     // Stolen from miniAuto tutorial. Hopefully it's correct.
-    const bool polarity[4] = {true, false, false, true};
-    if (!cmd) {
-        analogWrite(Pins::MOTOR_PWM[i], 0);
-        return;
-    }
+    static constexpr bool direction[4] = {true, false, false, true};
 
-    digitalWrite(Pins::MOTOR_DIR[i], cmd > 0 ? polarity[i] : !polarity[i]);
-    analogWrite(Pins::MOTOR_PWM[i], map(abs(cmd), 0, 100, 50, 255));
+    digitalWrite(Pins::MOTOR_DIR[i], cmd >= 0 ? direction[i] : !direction[i]);
+    analogWrite(
+        Pins::MOTOR_PWM[i],
+        cmd == 0
+            ? 0
+            : static_cast<uint8_t>(map(abs(cmd), 0, 100, 50, 255))
+    );
 }
 
 void Drivetrain::init() {
@@ -27,26 +26,23 @@ void Drivetrain::init() {
 }
 
 void Drivetrain::stop() {
-    for (uint8_t i = 0; i < 4; i++) analogWrite(Pins::MOTOR_PWM[i], 0);
+    this->velocity(0, 0, 0, 0);
 }
 
-void Drivetrain::setDir(int16_t left, int16_t right) {
-    const int16_t cmds[4] = {-left, right, -left, right};
-    for (uint8_t i = 0; i < 4; i++) motor(i, cmds[i]);
-}
+void Drivetrain::velocity(uint8_t speed, int8_t angle, uint16_t driftAngle, bool drift) {
+    const float rad = driftAngle * (PI / 180.0f);
+    const float vx = sin(rad);
+    const float vy = cos(rad);
 
-void Drivetrain::fwd(uint8_t speed) {
-    setDir(speed, speed);
-}
+    const float baseSpeed = (speed / sqrt(2.0f)) * (angle == 0 ? 1.0f : 0.5f);
 
-void Drivetrain::bwd(uint8_t speed) {
-    setDir(-(int16_t)speed, -(int16_t)speed);
-}
+    const float strafeLeft  = baseSpeed * (vx - vy);
+    const float strafeRight = baseSpeed * (vx + vy);
 
-void Drivetrain::pivotCW(uint8_t speed) {
-    setDir(-(int16_t)speed, speed);
-}
+    const float rearGain = drift ? (1.0f + 2.0f * angle) : (1.0f + angle);
 
-void Drivetrain::pivotCCW(uint8_t speed) {
-    setDir(speed, -(int16_t)speed);
+    motor(0, static_cast<int16_t>(strafeLeft));
+    motor(1, static_cast<int16_t>(strafeRight));
+    motor(2, static_cast<int16_t>(strafeLeft * rearGain));
+    motor(3, static_cast<int16_t>(strafeRight * rearGain));
 }

@@ -4,49 +4,87 @@
 #include "Controller.h"
 
 void Controller::start() {
-    magnet.start();
+    magnet.init();
     // startTime = millis();
 
     digitalWrite(Pins::ONBOARD_LED, LOW);
-    setState(State::ACQUIRE_TAPE);
+    setState(State::TRACKING);
 }
 
 void Controller::stop() {
     drivetrain.stop();
 
     digitalWrite(Pins::ONBOARD_LED, HIGH);
-    setState(State::FAULT);
+    setState(State::ERROR);
 }
 
 void Controller::update() {
     uint32_t now = millis();
+    uint16_t dist = 0;
 
     // Update ultrasonic distance.
     if (now - lastSonarUpdate >= Sensors::US_INTERVAL) {
         lastSonarUpdate = now;
-        sonar.getDistance();
+        dist = sonar.getDistance();
     }
 
     // Update line following sensor.
-    if (now - lastSensorUpdate >= Sensors::UPDATE_INTERVAL) {
-        lastSensorUpdate = now;
-        line.update();
-
-        // if (now - )
+    if (now - lastSensorUpdate >= Sensors::UPDATE_INTERVAL) {    
+        if (line.update()) lastSensorUpdate = now;
     }
 
     switch (state) {
-        case State::WAIT_START: {
-            setState(State::ACQUIRE_TAPE);
-            break;
-        }
-        case State::ACQUIRE_TAPE: {
-            if (line.ch2 && line.ch3) {
-                drivetrain.stop();
-                setState(State::FOLLOW_TAPE_OUT);
+        case State::TRACKING: {
+            followLine();
+            if (line.ch1 == line.ch4 == 1) {
+                state = lastTurnState == State::TURN_CENTER
+                    ? State::PICKING
+                    : State::DROPPING;
             }
             break;
         }
+        case State::PICKING: {
+            if (dist > 1e3) {
+                // abort abort abort! do the wiggle wiggle!
+                // state = State::SEARCHING;
+                // break;
+            }
+
+            while (dist > 20) {
+                // PICK DAT SHIT UP FR just at a slower speed
+                drivetrain.velocity(50, 0, 0, 0);
+                magnet.start();
+            }
+
+            drivetrain.stop();
+            break;
+        }
+        case State::DROPPING: {
+            // move a little forward
+            drivetrain.velocity(50, 0, 0, 0);
+            delay(2e3);
+
+            // stop and drop le magnet
+            drivetrain.stop();
+            magnet.stop();
+
+            // HIT THE 180 LETS GTFO
+            state = State::TURN_CENTER;
+            break;
+        }
+        case State::TURN_ARENA: {
+            drivetrain.velocity(80, -65, 0, 0);
+            // U HAUL FULL 180
+            break;
+        }
+        case State::TURN_CENTER: {
+            // PENSKE TRUCK RENTAL OTHER 180
+            break;
+        }
+        case State::ERROR:
+        case State::INIT:
+            // literally just to make clangd shut up
+        break;
     }
 
 
@@ -106,5 +144,17 @@ void Controller::update() {
 }
 
 void Controller::followLine() {
-    // drivetrain.setDir(l, r);
+    const uint8_t lineState = (line.ch2 ? 0b10 : 0b00) | (line.ch3 ? 0b01 : 0b00);
+    switch (lineState) {
+        case 0b00:
+        case 0b11:
+            drivetrain.velocity(80, 0, 0, 0);
+            break;
+        case 0b01:
+            drivetrain.velocity(80, -65, 0, 0);
+            break;
+        case 0b10:
+            drivetrain.velocity(80, 65, 0, 0);
+            break;
+    }
 }
