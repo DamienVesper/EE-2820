@@ -3,7 +3,8 @@
 #include "Electromagnet.h"
 
 void Electromagnet::init() {
-    pinMode(Pins::ELECTROMAGNET, LOW);
+    pinMode(Pins::ELECTROMAGNET, OUTPUT);
+    digitalWrite(Pins::ELECTROMAGNET, LOW);
 };
 
 void Electromagnet::start() {
@@ -16,6 +17,6 @@ void Electromagnet::start() {
 void Electromagnet::stop() {
     if (state) {
         state = false;
-        digitalWrite(Pins::ELECTROMAGNET, HIGH);
+        digitalWrite(Pins::ELECTROMAGNET, LOW);
     }
 }

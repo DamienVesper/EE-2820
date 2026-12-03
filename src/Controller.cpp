@@ -1,9 +1,14 @@
 #include <Arduino.h>
+#include <Wire.h>
 
 #include "Config.h"
 #include "Controller.h"
 
 void Controller::init() {
+    magnet.init();
+    pinMode(Pins::BUTTON, INPUT_PULLUP);
+
+    drivetrain.init();
     magnet.init();
 
     // digitalWrite(Pins::ONBOARD_LED, LOW);
@@ -83,11 +88,11 @@ void Controller::update() {
         case State::TURN_HOME: {
             lastTurnState = State::TURN_HOME;
 
-            drivetrain.velocity(0, 0, -65, 0);
-            delay(50);
             // U HAUL FULL 180
             drivetrain.velocity(0, 0, -65, 0);
             delay(500);
+
+            state = State::TRACKING;
             break;
         }
         case State::TURN_CENTER: {
@@ -97,6 +102,9 @@ void Controller::update() {
             drivetrain.velocity(0, 0, 65, 0);
             delay(500);
             drivetrain.stop();
+
+            state = State::TRACKING;
+
             break;
         }
         case State::ERROR:
