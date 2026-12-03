@@ -42,8 +42,4 @@ private:
     void start();
     void stop();
     void followLine();
-    void setState (State state);
-
-    bool buttonPressed();
-    bool checkForObstacles() const;
 };

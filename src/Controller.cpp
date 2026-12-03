@@ -3,19 +3,24 @@
 #include "Config.h"
 #include "Controller.h"
 
-void Controller::start() {
+void Controller::init() {
     magnet.init();
-    // startTime = millis();
 
-    digitalWrite(Pins::ONBOARD_LED, LOW);
-    setState(State::TRACKING);
+    // digitalWrite(Pins::ONBOARD_LED, LOW);
+    sonar.setRGB(0, 0, 255);
+}
+
+void Controller::start() {
+    state = State::TRACKING;
+    sonar.setRGB(0, 255, 0);
 }
 
 void Controller::stop() {
+    state = State::ERROR;
     drivetrain.stop();
 
-    digitalWrite(Pins::ONBOARD_LED, HIGH);
-    setState(State::ERROR);
+    // digitalWrite(Pins::ONBOARD_LED, HIGH);
+    sonar.setRGB(0, 255, 0);
 }
 
 void Controller::update() {
@@ -29,18 +34,13 @@ void Controller::update() {
     }
 
     // Update line following sensor.
-    if (now - lastSensorUpdate >= Sensors::UPDATE_INTERVAL) {    
-        if (line.update()) lastSensorUpdate = now;
-    }
+    line.update();
 
     switch (state) {
         case State::TRACKING: {
             followLine();
-            if (line.ch1 == line.ch4 == 1) {
-                state = lastTurnState == State::TURN_CENTER
-                    ? State::PICKING
-                    : State::DROPPING;
-            }
+
+            if (line.ch1 == 1 && line.ch4 == 1 && lastTurnState == State::TURN_CENTER) state = State::DROPPING;
             break;
         }
         case State::PICKING: {
@@ -83,63 +83,20 @@ void Controller::update() {
         }
         case State::ERROR:
         case State::INIT:
-            // literally just to make clangd shut up
-        break;
-    }
-
-
-    if (buttonPressed()) {
-        if (state == State::WAIT_START || state == State::COMPLETE) start();
-        else if (state != State::FAULT) {
             drivetrain.stop();
-            setState(State::WAIT_START);
-        } 
-    }
 
-    if (state == State::WAIT_START || state == State::COMPLETE || state == State::FAULT) {
-        drivetrain.stop();
-        return;
-    }
+            if (digitalRead(Pins::BUTTON) == LOW) {
+                delay(20);
+                if (digitalRead(Pins::BUTTON) == LOW) {
+                    Serial.println("Start button pressed.");
 
-    // if (now - startTime > Motion::MISSION_TIMEOUT) {
-    //     stop();
-    //     return;
-    // }
+                    if (state == State::ERROR) state = State::INIT;
+                    else if (state == State::INIT) this->start();
 
-    const bool moveState = (
-        state == State::ACQUIRE_TAPE
-        || state == State::FOLLOW_TAPE_OUT
-        || state == State::CENTER_APPROACH
-        || state == State::RETURN_TO_TAPE
-        || state == State::FOLLOW_TAPE_HOME
-        || state == State::HOME_APPROACH
-    );
-
-    if (moveState && checkForObstacles()) {
-        memoryState = state;
-        drivetrain.stop();
-
-        // pickupTime = now;
-        // clearTime = 0;
-
-        setState(State::OBSTACLE_PAUSE);
-        return;
-    }
-
-    switch (state) {
-        case State::ACQUIRE_TAPE:
-            drivetrain.fwd(Motion::ACQUIRE_SPEED);
-            if (now - lastSensorUpdate >= Sensors::UPDATE_INTERVAL) {
-                lastSensorUpdate = now;
-                line.update();
-
-                if (line.ch2 && line.ch3) {
-                    drivetrain.stop();
-                    setState(State::FOLLOW_TAPE_OUT);
+                    while (digitalRead(Pins::BUTTON) == LOW) delay(10);            
                 }
-
-                // if (now - )
             }
+        break;
     }
 }
 
