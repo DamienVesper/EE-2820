@@ -41,9 +41,9 @@ void Controller::update() {
             sonar.setRGB(255, 165, 0);
             followLine();
 
-            if (line.ch1 == 1 && line.ch4 == 1 && lastTurnState == State::TURN_CENTER) state = State::DROPPING;
+            if (line.ch1 == 1 && line.ch4 == 1 && lastTurnState == State::TURN_HOME) state = State::DROPPING;
             // else if (dist > 1e3 && lastTurnState == State::TURN_HOME) state = State::TURN_HOME; // give up lmao
-            else if (dist < 100) state = State::PICKING;
+            else if (dist < 5 && lastTurnState == State::TURN_CENTER) state = State::PICKING;
             break;
         }
         case State::PICKING: {
@@ -60,7 +60,7 @@ void Controller::update() {
 
             magnet.start();
 
-            while (dist > 20) {
+            while (dist > 1) {
                 dist = updateDistance();
 
                 // PICK DAT SHIT UP FR just at a slower speed
@@ -94,6 +94,7 @@ void Controller::update() {
             break;
         }
         case State::TURN_HOME: {
+            // purple
             sonar.setRGB(160, 0, 255);
 
             // U HAUL FULL 180
@@ -101,10 +102,11 @@ void Controller::update() {
             delay(500);
 
             lastTurnState = State::TURN_HOME;
-            // state = State::TRACKING;
+            state = State::TRACKING;
             break;
         }
         case State::TURN_CENTER: {
+            // pink
             sonar.setRGB(255, 25, 247);
 
             lastTurnState = State::TURN_CENTER;

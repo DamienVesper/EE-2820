@@ -24,7 +24,7 @@ private:
     };
 
     State state = State::INIT;
-    State lastTurnState = State::TURN_HOME;
+    State lastTurnState = State::TURN_CENTER;
 
     Drivetrain drivetrain;
     LineSensor line;
