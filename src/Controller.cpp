@@ -104,12 +104,12 @@ void Controller::update() {
             drivetrain.stop();
 
             state = State::TRACKING;
-
             break;
         }
         case State::ERROR:
         case State::INIT:
             drivetrain.stop();
+            if (state == State::ERROR) this->stop();
 
             if (digitalRead(Pins::BUTTON) == LOW) {
                 delay(20);
