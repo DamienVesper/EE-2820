@@ -113,15 +113,15 @@ void Controller::update() {
             drivetrain.stop();
             if (state == State::ERROR) this->stop();
 
-            if (analogRead(Pins::BUTTON)) {
+            if (analogRead(Pins::BUTTON) < 1) {
                 delay(20);
-                if (analogRead(Pins::BUTTON)) {
+                if (analogRead(Pins::BUTTON) < 1) {
                     Serial.println("Start button pressed.");
 
                     if (state == State::ERROR) state = State::INIT;
                     else if (state == State::INIT) this->start();
 
-                    while (analogRead(Pins::BUTTON)) delay(10);            
+                    while (analogRead(Pins::BUTTON) < 1) delay(10);            
                 }
             }
         break;
