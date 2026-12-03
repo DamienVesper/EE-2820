@@ -71,7 +71,8 @@ namespace Pins {
     constexpr uint8_t MOTOR_PWM[4] = {10, 9, 6, 11};
     constexpr uint8_t MOTOR_DIR[4] = {12, 8, 7, 13};
 
-    constexpr uint8_t BUTTON = 2;
+    constexpr uint8_t ONBOARD_LED = 2;
+    constexpr uint8_t BUTTON = 3;
     constexpr uint8_t ELECTROMAGNET = 4;
 }
 

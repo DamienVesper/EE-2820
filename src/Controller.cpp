@@ -6,7 +6,7 @@
 
 void Controller::init() {
     magnet.init();
-    pinMode(Pins::BUTTON, INPUT_PULLUP);
+    pinMode(Pins::BUTTON, INPUT);
 
     drivetrain.init();
     magnet.init();
