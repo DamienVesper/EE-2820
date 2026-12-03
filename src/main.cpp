@@ -6,6 +6,8 @@ Controller controller;
  * @brief Called once at the beginning of program invocation. 
  */
 void setup() {
+    Serial.begin(115200);
+
     controller.init();
 }
 

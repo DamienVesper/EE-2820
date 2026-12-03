@@ -5,6 +5,8 @@
 #include "Controller.h"
 
 void Controller::init() {
+    Wire.begin();
+
     magnet.init();
     pinMode(Pins::BUTTON, INPUT);
 
@@ -111,15 +113,15 @@ void Controller::update() {
             drivetrain.stop();
             if (state == State::ERROR) this->stop();
 
-            if (digitalRead(Pins::BUTTON) == LOW) {
+            if (analogRead(Pins::BUTTON)) {
                 delay(20);
-                if (digitalRead(Pins::BUTTON) == LOW) {
+                if (analogRead(Pins::BUTTON)) {
                     Serial.println("Start button pressed.");
 
                     if (state == State::ERROR) state = State::INIT;
                     else if (state == State::INIT) this->start();
 
-                    while (digitalRead(Pins::BUTTON) == LOW) delay(10);            
+                    while (analogRead(Pins::BUTTON)) delay(10);            
                 }
             }
         break;
