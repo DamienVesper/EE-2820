@@ -20,7 +20,7 @@ void Controller::stop() {
     drivetrain.stop();
 
     // digitalWrite(Pins::ONBOARD_LED, HIGH);
-    sonar.setRGB(0, 255, 0);
+    sonar.setRGB(255, 0, 0);
 }
 
 void Controller::update() {
@@ -57,6 +57,8 @@ void Controller::update() {
                 if (dist > 1e3) break;
             }
 
+            delay(50);
+
             state = State::TURN_HOME;
             drivetrain.stop();
             break;
@@ -79,6 +81,8 @@ void Controller::update() {
             break;
         }
         case State::TURN_HOME: {
+            lastTurnState = State::TURN_HOME;
+
             drivetrain.velocity(0, 0, -65, 0);
             delay(50);
             // U HAUL FULL 180
@@ -87,6 +91,8 @@ void Controller::update() {
             break;
         }
         case State::TURN_CENTER: {
+            lastTurnState = State::TURN_CENTER;
+
             // PENSKE TRUCK RENTAL OTHER 180
             drivetrain.velocity(0, 0, 65, 0);
             delay(500);
