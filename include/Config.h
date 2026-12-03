@@ -86,13 +86,13 @@ namespace Sensors {
      */
     constexpr uint8_t US_DIST_REG = 0x01;
     /**
-     * @brief The address of the left LED's register.
+     * @brief The address of the LEDs' mode register.
      */
-    constexpr uint8_t US_LEDL_REG = 0x02;
+    constexpr uint8_t US_LED_MODE_REG = 0x02;
     /**
-     * @brief The address of the right LED's register.
+     * @brief The address of the LEDs' register.
      */
-    constexpr uint8_t US_LEDR_REG = 0x03;
+    constexpr uint8_t US_LED_REG = 0x03;
     /**
      * @brief The maximum number of distances that can be stored in cache.
      */

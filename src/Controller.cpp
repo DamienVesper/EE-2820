@@ -7,11 +7,11 @@
 void Controller::init() {
     Wire.begin();
 
-    magnet.init();
     pinMode(Pins::BUTTON, INPUT);
 
-    drivetrain.init();
+    sonar.init();
     magnet.init();
+    drivetrain.init();
 
     // digitalWrite(Pins::ONBOARD_LED, LOW);
     sonar.setRGB(0, 0, 255);

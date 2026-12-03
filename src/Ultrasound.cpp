@@ -4,6 +4,15 @@
 #include "Config.h"
 #include "Ultrasound.h"
 
+void Ultrasound::init() {
+    Wire.beginTransmission(Sensors::US_ADDR);
+
+    Wire.write(Sensors::US_LED_MODE_REG);
+    Wire.write(0x00);
+
+    Wire.endTransmission();
+}
+
 uint16_t Ultrasound::getDistance() {
 
     Wire.beginTransmission(Sensors::US_ADDR);
@@ -36,19 +45,17 @@ int Ultrasound::avgDistance() {
     return (int)(sum / Sensors::US_CACHE_SIZE);
 }
 
-bool Ultrasound::setRGB(int reg, uint8_t r, uint8_t g, uint8_t b) {
+bool Ultrasound::setRGB(uint8_t r, uint8_t g, uint8_t b) {
     Wire.beginTransmission(Sensors::US_ADDR);
-    Wire.write(reg);
+    Wire.write(Sensors::US_LED_REG);
 
     Wire.write(r);
     Wire.write(g);
     Wire.write(b);
 
-    return Wire.endTransmission();
-}
+    Wire.write(r);
+    Wire.write(g);
+    Wire.write(b);
 
-bool Ultrasound::setRGB(uint8_t r, uint8_t g, uint8_t b) {
-    return
-        this->setRGB(Sensors::US_LEDL_REG, r, g, b)
-        && this->setRGB(Sensors::US_LEDR_REG, r, g, b);
+    return !Wire.endTransmission();
 }
