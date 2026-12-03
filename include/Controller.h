@@ -17,14 +17,14 @@ private:
         INIT,
         ERROR,
         TRACKING,
-        TURN_CENTER,
         PICKING,
+        TURN_HOME,
         DROPPING,
-        TURN_HOME
+        TURN_CENTER
     };
 
     State state = State::INIT;
-    State lastTurnState = State::TURN_CENTER;
+    State lastTurnState = State::TURN_HOME;
 
     Drivetrain drivetrain;
     LineSensor line;

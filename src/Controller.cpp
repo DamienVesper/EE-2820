@@ -38,21 +38,25 @@ void Controller::update() {
 
     switch (state) {
         case State::TRACKING: {
+            sonar.setRGB(255, 165, 0);
             followLine();
 
             if (line.ch1 == 1 && line.ch4 == 1 && lastTurnState == State::TURN_CENTER) state = State::DROPPING;
+            // else if (dist > 1e3 && lastTurnState == State::TURN_HOME) state = State::TURN_HOME; // give up lmao
             else if (dist < 100) state = State::PICKING;
             break;
         }
         case State::PICKING: {
-            if (dist > 1e3) {
-                state = State::TURN_HOME;
-                break;
+            sonar.setRGB(255, 255, 0);
+            // if (dist > 1e3) {
+            //     state = State::TURN_HOME;
+            //     magnet.stop();
+            //     break;
 
-                // abort abort abort! do the wiggle wiggle!
-                // state = State::SEARCHING;
-                // break;
-            }
+            //     // abort abort abort! do the wiggle wiggle!
+            //     // state = State::SEARCHING;
+            //     // break;
+            // }
 
             magnet.start();
 
@@ -71,6 +75,8 @@ void Controller::update() {
             break;
         }
         case State::DROPPING: {
+            sonar.setRGB(0, 255, 255);
+
             // move a little forward
             drivetrain.velocity(50, 0, 0, 0);
             delay(1e3);
@@ -88,16 +94,19 @@ void Controller::update() {
             break;
         }
         case State::TURN_HOME: {
-            lastTurnState = State::TURN_HOME;
+            sonar.setRGB(160, 0, 255);
 
             // U HAUL FULL 180
             drivetrain.velocity(0, 0, -65, 0);
             delay(500);
 
-            state = State::TRACKING;
+            lastTurnState = State::TURN_HOME;
+            // state = State::TRACKING;
             break;
         }
         case State::TURN_CENTER: {
+            sonar.setRGB(255, 25, 247);
+
             lastTurnState = State::TURN_CENTER;
 
             // PENSKE TRUCK RENTAL OTHER 180
